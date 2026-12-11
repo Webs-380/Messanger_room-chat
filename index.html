@@ -203,7 +203,9 @@ function enterChat(identity){
     document.documentElement.classList.toggle("light");
     localStorage.setItem("roomTheme",document.documentElement.classList.contains("light")?"light":"dark");
   };
+  let adminHeartbeatId=null;
   logout.onclick=async()=>{
+    if(adminHeartbeatId){clearInterval(adminHeartbeatId);adminHeartbeatId=null}
     try{await addDoc(collection(db,"messengerHistory"),{label:identity.label,role:identity.role,event:"logout",at:serverTimestamp()})}catch(e){}
     if(identity.role==="admin"){
       try{await updateDoc(doc(db,"messengerSession","admin"),{active:false})}catch(e){}
@@ -220,7 +222,7 @@ function enterChat(identity){
 
   if(identity.role==="admin"){
     setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true},{merge:true}).catch(()=>{});
-    setInterval(()=>{setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true}).catch(()=>{})},HEARTBEAT_MS);
+    adminHeartbeatId=setInterval(()=>{setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true}).catch(()=>{})},HEARTBEAT_MS);
     onSnapshot(query(collection(db,"messengerAlerts"),orderBy("at","desc"),limit(1)),snap=>{
       snap.forEach(d=>{
         const a=d.data();const at=a.at&&a.at.toDate?a.at.toDate().getTime():0;
