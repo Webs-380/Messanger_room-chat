@@ -129,7 +129,7 @@ function showAdminLogin(){
       if(snap.exists()){
         const d=snap.data();
         const at=d.at&&d.at.toDate?d.at.toDate().getTime():0;
-        if(Date.now()-at<STALE_SESSION_MS)active=true;
+        if(d.active!==false && Date.now()-at<STALE_SESSION_MS)active=true;
       }
     }catch(e){}
     if(active){
@@ -139,7 +139,7 @@ function showAdminLogin(){
       return;
     }
     const mySid=randId();
-    try{await setDoc(sessRef,{sid:mySid,at:serverTimestamp()})}catch(e){err.textContent="Could not log in: "+(e.code||"error");submit.disabled=false;return}
+    try{await setDoc(sessRef,{sid:mySid,at:serverTimestamp(),active:true})}catch(e){err.textContent="Could not log in: "+(e.code||"error");submit.disabled=false;return}
     saveFails({count:0,lastAt:0});
     enterChat({role:"admin",label:"Admin",sid:mySid});
   };
@@ -201,6 +201,9 @@ function enterChat(identity){
   };
   logout.onclick=async()=>{
     try{await addDoc(collection(db,"messengerHistory"),{label:identity.label,role:identity.role,event:"logout",at:serverTimestamp()})}catch(e){}
+    if(identity.role==="admin"){
+      try{await updateDoc(doc(db,"messengerSession","admin"),{active:false})}catch(e){}
+    }
     location.reload();
   };
 
@@ -212,8 +215,8 @@ function enterChat(identity){
   setDoc(doc(db,"messengerUsers",identity.uid),{label:identity.label,role:identity.role,online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
 
   if(identity.role==="admin"){
-    setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp()},{merge:true}).catch(()=>{});
-    const hb2=setInterval(()=>{setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp()}).catch(()=>{})},HEARTBEAT_MS);
+    setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true},{merge:true}).catch(()=>{});
+    const hb2=setInterval(()=>{setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true}).catch(()=>{})},HEARTBEAT_MS);
     onSnapshot(query(collection(db,"messengerAlerts"),orderBy("at","desc"),limit(1)),snap=>{
       snap.forEach(d=>{
         const a=d.data();const at=a.at&&a.at.toDate?a.at.toDate().getTime():0;
