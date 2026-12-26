@@ -98,10 +98,13 @@ small{color:var(--mut)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAuth,signInWithEmailAndPassword,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const appInstance=initializeApp({apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnrubpQY",authDomain:"room-chat-90e4b.firebaseapp.com",projectId:"room-chat-90e4b",storageBucket:"room-chat-90e4b.firebasestorage.app",messagingSenderId:"564682170594",appId:"1:564682170594:web:199dab9666ed65e72c3ebb"});
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnrubpQY",authDomain:"room-chat-90e4b.firebaseapp.com",projectId:"room-chat-90e4b",storageBucket:"room-chat-90e4b.firebasestorage.app",messagingSenderId:"564682170594",appId:"1:564682170594:web:199dab9666ed65e72c3ebb"};
+const appInstance=initializeApp(firebaseConfig);
 const db=getFirestore(appInstance);
 const auth=getAuth(appInstance);
+const servantApp=initializeApp(firebaseConfig,"servant");
+const servantAuth=getAuth(servantApp);
 const LOCKOUT_MS=60000;
 const STALE_SESSION_MS=20000;
 const HEARTBEAT_MS=15000;
@@ -361,7 +364,14 @@ function showServantLogin(){
     const label="normal-user: "+name;
     let credential;
     try{
-      credential=auth.currentUser?{user:auth.currentUser}:await signInAnonymously(auth);
+      const currentUser=await new Promise(resolve=>{
+        let unsubscribe=()=>{};
+        unsubscribe=onAuthStateChanged(servantAuth,user=>{unsubscribe();resolve(user)});
+      });
+      if(currentUser&&!currentUser.isAnonymous)await signOut(servantAuth);
+      credential=currentUser&&currentUser.isAnonymous
+        ?{user:currentUser}
+        :await signInAnonymously(servantAuth);
     }catch(e){err.textContent="Could not start a secure chat session.";return}
     const uid=credential.user.uid;
     let finalLabel=label;
@@ -377,7 +387,8 @@ function showServantLogin(){
 
 function enterChat(identity){
   const loginAt=Date.now();
-  identity.uid=auth.currentUser?auth.currentUser.uid:(identity.uid||safeId(identity.label));
+  const sessionUser=identity.role==="admin"?auth.currentUser:servantAuth.currentUser;
+  identity.uid=sessionUser?sessionUser.uid:(identity.uid||safeId(identity.label));
   const wrap=el("div","","chat-wrap");
   const head=el("div","","chat-head");
   const who=el("div","","who");
