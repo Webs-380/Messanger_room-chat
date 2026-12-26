@@ -97,13 +97,11 @@ small{color:var(--mut)}
 <div id="app"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,signInWithEmailAndPassword,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getStorage,ref,uploadString,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const appInstance=initializeApp({apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnrubpQY",authDomain:"room-chat-90e4b.firebaseapp.com",projectId:"room-chat-90e4b",storageBucket:"room-chat-90e4b.firebasestorage.app",messagingSenderId:"564682170594",appId:"1:564682170594:web:199dab9666ed65e72c3ebb"});
 const db=getFirestore(appInstance);
 const auth=getAuth(appInstance);
-const storage=getStorage(appInstance);
 const LOCKOUT_MS=60000;
 const STALE_SESSION_MS=20000;
 const HEARTBEAT_MS=15000;
@@ -608,8 +606,9 @@ function enterChat(identity){
   async function deleteMsg(docId,m){
     if(!confirm("Delete this message?"))return;
     try{await addDoc(collection(db,"messengerDeleted"),{label:m.label,role:m.role,text:m.img?"[image]":(m.audio||m.audioUrl)?"[voice]":m.text,deletedBy:identity.label,at:serverTimestamp()})}catch(e){}
-    try{await updateDoc(doc(db,"messengerMessages",docId),{deleted:true,text:""})}catch(e){}
-    if(m.audioPath)try{await deleteObject(ref(storage,m.audioPath))}catch(e){}
+    try{await updateDoc(doc(db,"messengerMessages",docId),{
+      deleted:true,text:"",img:deleteField(),audio:deleteField(),audioUrl:deleteField(),audioPath:deleteField()
+    })}catch(e){}
   }
   async function editMsg(docId,m){
     const nv=prompt("Edit message:",m.text);
@@ -727,19 +726,17 @@ function enterChat(identity){
 
   async function sendVoice(){
     if(!recordedBlob){showComposer();return;}
-    if(recordedBlob.size>700000){alert("Recording too large. Keep voice messages under ~60 seconds.");discardRecording();return;}
+    if(recordedBlob.size>650000){alert("Voice note is too large for the free Firestore limit. Please record a shorter note (under 60 seconds).");return;}
     if(previewPlayer)previewPlayer.stop();
     prevSendBtn.disabled=true;prevDiscardBtn.disabled=true;
     try{
-      const audioPath="messengerVoice/"+identity.uid+"/"+Date.now()+"-"+randId()+".webm";
-      const upload=await uploadString(ref(storage,audioPath),await new Promise((res,rej)=>{
+      const audio=await new Promise((res,rej)=>{
         const fr=new FileReader();
         fr.onload=()=>res(fr.result);
         fr.onerror=rej;
         fr.readAsDataURL(recordedBlob);
-      }),"data_url");
-      const audioUrl=await getDownloadURL(upload.ref);
-      const data={label:identity.label,role:identity.role,at:serverTimestamp(),audioUrl,audioPath,audioDur:recSeconds};
+      });
+      const data={label:identity.label,role:identity.role,at:serverTimestamp(),audio,audioDur:recSeconds};
       if(replyTo)data.replyTo=replyTo;
       replyTo=null;replyBar.style.display="none";
       await addDoc(collection(db,"messengerMessages"),data);
