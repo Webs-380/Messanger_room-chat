@@ -27,8 +27,33 @@ button{padding:13px 26px;border:0;border-radius:30px;background:linear-gradient(
 .them .lbl{display:block;font-size:.72rem;color:var(--gold);margin-bottom:2px}
 .admin-lbl{color:#ff6b4a!important}
 .quote{border-left:3px solid var(--gold);padding:3px 8px;font-size:.78rem;opacity:.8;margin-bottom:5px;border-radius:4px;background:rgba(0,0,0,.15)}
-.msg-actions{display:flex;gap:10px;margin-top:3px}
-.msg-actions span{font-size:.68rem;opacity:.65;cursor:pointer;text-decoration:underline}
+.bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ctx-menu{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0;z-index:60;min-width:150px;box-shadow:0 10px 30px #000a}
+.ctx-menu div{padding:10px 16px;font-size:.85rem;cursor:pointer;text-align:left}
+.ctx-menu div:hover{background:var(--line)}
+.ctx-menu div.danger{color:var(--danger)}
+.bubble img.pic{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-bottom:4px;cursor:pointer}
+.img-viewer{position:fixed;inset:0;background:#000c;z-index:70;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.img-viewer img{max-width:95vw;max-height:95vh;border-radius:8px}
+.composer .attach{padding:12px 14px;font-size:1rem}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}
+.avatar.tiny{width:20px;height:20px}
+.avatar.big{width:84px;height:84px}
+.avatar-fb{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#ff6b4a,var(--gold));color:#190d05;font-weight:700;font-size:.9rem}
+.avatar-fb.tiny{font-size:.6rem}
+.avatar-fb.big{font-size:1.9rem}
+.who{display:flex;align-items:center;gap:10px;cursor:pointer}
+.who b{color:var(--gold)}
+.pf-role{font-size:.72rem;color:var(--mut)}
+.pf-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.pf-card{position:fixed;inset:0;background:#000a;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.pf-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:340px;max-width:92vw;max-height:85vh;overflow-y:auto;text-align:left}
+.pf-box h2{margin:0;font-size:1.05rem;color:var(--txt)}
+.pf-box h3{margin:14px 0 6px;color:var(--gold);font-size:.85rem}
+.pf-row{font-size:.8rem;padding:7px 0;border-bottom:1px solid var(--line)}
+.pf-row b{color:var(--gold)}
+.urow-left{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.msg-head{display:flex;align-items:center;gap:6px;margin-bottom:2px}
 .edited-tag{font-size:.72rem;font-weight:700;margin-left:6px;color:var(--gold);opacity:.9}
 .deleted-msg{font-style:italic;opacity:.6}
 .composer-wrap{border-top:1px solid var(--line);background:var(--card)}
@@ -56,7 +81,7 @@ small{color:var(--mut)}
 <div id="app"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnrubpQY",authDomain:"room-chat-90e4b.firebaseapp.com",projectId:"room-chat-90e4b",storageBucket:"room-chat-90e4b.firebasestorage.app",messagingSenderId:"564682170594",appId:"1:564682170594:web:199dab9666ed65e72c3ebb"}));
 
 const ADMIN_KEY="it_is-myroom";
@@ -70,6 +95,80 @@ const app=document.getElementById("app");
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
 const randId=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return [...a].map(x=>(x%36).toString(36)).join("")};
 const safeId=s=>s.replace(/[^a-z0-9_-]/gi,"_").slice(0,120);
+const dispName=l=>(l||"").replace(/^normal-user:\s*/,"");
+const isOnline=u=>{const t=u&&u.lastSeen&&u.lastSeen.toDate?u.lastSeen.toDate().getTime():0;return Date.now()-t<ONLINE_WINDOW_MS};
+function avatarEl(u,size){
+  const cls="avatar"+(size?" "+size:"");
+  if(u&&u.avatar){
+    const i=new Image();i.src=u.avatar;i.className=cls;i.draggable=false;
+    return i;
+  }
+  const d=el("div","","avatar avatar-fb"+(size?" "+size:""));
+  if(u&&u.role==="admin")d.textContent="👑";
+  else d.textContent=(dispName(u?u.label:"")[0]||"?").toUpperCase();
+  return d;
+}
+
+let activeMenu=null,menuOpenedAt=0;
+function closeMenu(){if(activeMenu){activeMenu.remove();activeMenu=null}}
+document.addEventListener("pointerdown",e=>{if(activeMenu&&!activeMenu.contains(e.target))closeMenu()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+
+function showMenu(x,y,items){
+  closeMenu();
+  const menu=el("div","","ctx-menu");
+  items.forEach(it=>{
+    const row=el("div",it.label,it.danger?"danger":"");
+    row.onclick=()=>{closeMenu();it.run()};
+    menu.appendChild(row);
+  });
+  document.body.appendChild(menu);
+  const r=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";
+  menu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";
+  activeMenu=menu;menuOpenedAt=Date.now();
+}
+
+function attachLongPress(target,openMenu){
+  let timer=null,sx=0,sy=0;
+  const cancel=()=>{if(timer){clearTimeout(timer);timer=null}};
+  target.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    sx=e.clientX;sy=e.clientY;cancel();
+    timer=setTimeout(()=>{timer=null;closeMenu();openMenu(sx,sy);if(navigator.vibrate)navigator.vibrate(30)},450);
+  });
+  target.addEventListener("pointermove",e=>{if(timer&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8))cancel()});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>target.addEventListener(ev,cancel));
+  target.addEventListener("contextmenu",e=>{e.preventDefault();cancel();openMenu(e.clientX,e.clientY)});
+}
+
+function viewImage(src){
+  const v=el("div","","img-viewer");
+  const im=new Image();im.src=src;im.draggable=false;
+  v.appendChild(im);v.onclick=()=>v.remove();
+  document.body.appendChild(v);
+}
+
+function compressImage(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        let w=img.width,h=img.height;
+        const MAX=1024;
+        if(w>MAX||h>MAX){const s=Math.min(MAX/w,MAX/h);w=Math.round(w*s);h=Math.round(h*s)}
+        const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        let q=.8,url=cv.toDataURL("image/jpeg",q);
+        while(url.length>700000&&q>.4){q-=.15;url=cv.toDataURL("image/jpeg",q)}
+        res(url);
+      };
+      img.onerror=rej;img.src=fr.result;
+    };
+    fr.onerror=rej;fr.readAsDataURL(file);
+  });
+}
 
 if(localStorage.getItem("roomTheme")==="light")document.documentElement.classList.add("light");
 
@@ -164,11 +263,14 @@ function showServantLogin(){
     if(!name){err.textContent="Please enter a username.";return}
     const label="normal-user: "+name;
     const uid=safeId(label);
+    let finalLabel=label;
     try{
       const snap=await getDoc(doc(db,"messengerUsers",uid));
-      if(snap.exists()&&snap.data().blocked){err.textContent="You have been blocked by Admin.";return}
+      const d=snap.exists()?snap.data():null;
+      if(d&&d.blocked){err.textContent="You have been blocked by Admin.";return}
+      if(d&&d.name)finalLabel="normal-user: "+d.name;
     }catch(e){}
-    enterChat({role:"servant",label,uid});
+    enterChat({role:"servant",label:finalLabel,uid});
   };
 }
 
@@ -177,7 +279,7 @@ function enterChat(identity){
   identity.uid=identity.uid||safeId(identity.label);
   const wrap=el("div","","chat-wrap");
   const head=el("div","","chat-head");
-  const who=el("div");who.innerHTML="Logged in as <b>"+identity.label+"</b>";
+  const who=el("div","","who");
   const themeBtn=el("button","Theme","alt icon-btn");
   const lookupBtn=el("button","🔎","alt icon-btn");
   const panelBtn=el("button","Admin panel","alt icon-btn");
@@ -193,8 +295,26 @@ function enterChat(identity){
   const replyBar=el("div","","reply-preview");replyBar.style.display="none";
   const composer=el("div","","composer");
   const input=el("input");input.placeholder="Type a message...";
+  const attach=el("button","📷");attach.className="attach";attach.title="Send a picture";
+  const fileInput=el("input");fileInput.type="file";fileInput.accept="image/*";fileInput.style.display="none";
   const send=el("button","Send");
-  composer.append(input,send);
+  composer.append(attach,fileInput,input,send);
+  attach.onclick=()=>fileInput.click();
+  fileInput.onchange=async()=>{
+    const file=fileInput.files&&fileInput.files[0];
+    fileInput.value="";
+    if(!file)return;
+    if(file.size>10*1024*1024){alert("That image is too large (max 10 MB).");return}
+    send.disabled=true;send.textContent="Sending...";
+    try{
+      const img=await compressImage(file);
+      const data={label:identity.label,role:identity.role,at:serverTimestamp(),img};
+      const text=input.value.trim();
+      if(text){data.text=text;input.value=""}
+      await addDoc(collection(db,"messengerMessages"),data);
+    }catch(e){alert("Could not send that image.")}
+    finally{send.disabled=false;send.textContent="Send"}
+  };
   composerWrap.append(replyBar,composer);
   wrap.append(head,banner,blockBanner,msgs,composerWrap);
   app.replaceChildren(wrap);
@@ -216,9 +336,119 @@ function enterChat(identity){
   addDoc(collection(db,"messengerHistory"),{label:identity.label,role:identity.role,event:"login",at:serverTimestamp()}).catch(()=>{});
 
   setInterval(()=>{
-    setDoc(doc(db,"messengerUsers",identity.uid),{label:identity.label,role:identity.role,online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
+    setDoc(doc(db,"messengerUsers",identity.uid),{label:identity.label,role:identity.role,name:identity.role==="admin"?"Admin":dispName(identity.label),online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
   },HEARTBEAT_MS);
-  setDoc(doc(db,"messengerUsers",identity.uid),{label:identity.label,role:identity.role,online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
+  setDoc(doc(db,"messengerUsers",identity.uid),{label:identity.label,role:identity.role,name:identity.role==="admin"?"Admin":dispName(identity.label),online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
+
+  const usersByLabel=new Map();
+  function renderHeaderProfile(){
+    const me=usersByLabel.get(identity.label)||{label:identity.label,role:identity.role};
+    const txt=el("div");
+    txt.appendChild(el("b",dispName(me.label)));
+    txt.appendChild(el("div",identity.role==="admin"?"Admin":"Member","pf-role"));
+    who.replaceChildren(avatarEl(me,""),txt);
+  }
+  who.onclick=()=>openProfile(identity.label,true);
+  renderHeaderProfile();
+  onSnapshot(collection(db,"messengerUsers"),snap=>{
+    usersByLabel.clear();
+    snap.forEach(d=>{const u=d.data();if(u.label)usersByLabel.set(u.label,Object.assign({},u,{_id:d.id}))});
+    renderHeaderProfile();
+    renderMsgs();
+  });
+
+  let pfCard=null;
+  function closeProfile(){if(pfCard){pfCard.remove();pfCard=null}}
+  function openProfile(targetLabel,own){
+    closeProfile();closeMenu();
+    const viewerAdmin=identity.role==="admin";
+    const u=own?{label:identity.label,role:identity.role}:usersByLabel.get(targetLabel)||{label:targetLabel,role:targetLabel==="Admin"?"admin":"servant"};
+    const role=u.role||"servant";
+    const card=el("div","","pf-card");
+    const box=el("div","","pf-box");
+    card.appendChild(box);
+    card.onclick=e=>{if(e.target===card)closeProfile()};
+    document.body.appendChild(card);pfCard=card;
+    const head=el("div","","pf-head");
+    let av=avatarEl(u,"big");
+    head.appendChild(av);
+    const tWrap=el("div");
+    tWrap.appendChild(el("h2",dispName(u.label)));
+    tWrap.appendChild(el("div",role==="admin"?"Admin":"Member","pf-role"));
+    head.appendChild(tWrap);
+    box.appendChild(head);
+    const rows=el("div");box.appendChild(rows);
+    const row=(k,v)=>{const r=el("div","","pf-row");r.appendChild(el("b",k+": "));r.appendChild(document.createTextNode(v==null||v===""?"—":v));rows.appendChild(r)};
+    const lastSeen=u.lastSeen&&u.lastSeen.toDate?u.lastSeen.toDate():null;
+
+    if(own&&identity.role==="admin"){
+      row("Profile","Fixed — the admin name and picture cannot be changed");
+      row("Role","Administrator");
+      row("Status","Online");
+      return;
+    }
+    if(own){
+      const nameIn=el("input");nameIn.placeholder="Display name";nameIn.value=dispName(identity.label);
+      const bioIn=el("input");bioIn.placeholder="About you (short bio)";bioIn.value=u.bio||"";
+      const picBtn=el("button","Change picture","alt icon-btn");
+      const fi=el("input");fi.type="file";fi.accept="image/*";fi.style.display="none";
+      let newAvatar=null;
+      picBtn.onclick=()=>fi.click();
+      fi.onchange=async()=>{
+        const f=fi.files&&fi.files[0];fi.value="";
+        if(!f)return;
+        if(f.size>10*1024*1024){alert("That image is too large (max 10 MB).");return}
+        try{
+          newAvatar=await compressImage(f);
+          const ni=new Image();ni.src=newAvatar;ni.className="avatar big";ni.draggable=false;
+          head.replaceChild(ni,av);av=ni;
+        }catch(e){alert("Could not use that image.")}
+      };
+      const save=el("button","Save profile");
+      save.onclick=async()=>{
+        const nm=nameIn.value.trim();
+        if(!nm){alert("Please enter a display name.");return}
+        const full="normal-user: "+nm;
+        const patch={label:full,name:nm,bio:bioIn.value.trim(),role:identity.role,online:true,lastSeen:serverTimestamp()};
+        if(newAvatar)patch.avatar=newAvatar;
+        try{
+          await setDoc(doc(db,"messengerUsers",identity.uid),patch,{merge:true});
+          addDoc(collection(db,"messengerHistory"),{label:full,role:identity.role,event:"profile-update",at:serverTimestamp()}).catch(()=>{});
+        }catch(e){alert("Could not save your profile.");return}
+        identity.label=full;
+        closeProfile();renderHeaderProfile();
+      };
+      box.append(nameIn,bioIn,fi,picBtn,save);
+      return;
+    }
+    if(viewerAdmin){
+      row("Status",isOnline(u)?"Online":"Offline");
+      row("Last seen",lastSeen?lastSeen.toLocaleString():"—");
+      row("About",u.bio||"—");
+      row("Blocked",u.blocked?"Yes":"No");
+      const btn=el("button",u.blocked?"Unblock":"Block","alt icon-btn");
+      btn.onclick=async()=>{try{await updateDoc(doc(db,"messengerUsers",u._id),{blocked:!u.blocked})}catch(e){}};
+      box.appendChild(btn);
+      box.appendChild(el("h3","Recent activity"));
+      const hl=el("div");box.appendChild(hl);
+      (async()=>{
+        try{
+          const s=await getDocs(query(collection(db,"messengerHistory"),orderBy("at","desc"),limit(200)));
+          let n=0;
+          s.forEach(dd=>{
+            if(n>=8)return;
+            const h=dd.data();
+            if(h.label!==u.label)return;
+            const at=h.at&&h.at.toDate?h.at.toDate():null;
+            hl.appendChild(el("div",(at?at.toLocaleString():"")+" — "+h.event,"pf-row"));n++;
+          });
+          if(!n)hl.appendChild(el("p","No recorded activity yet."));
+        }catch(e){}
+      })();
+      return;
+    }
+    row("Status",isOnline(u)?"Online":"Offline");
+  }
 
   if(identity.role==="admin"){
     setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true},{merge:true}).catch(()=>{});
@@ -240,14 +470,14 @@ function enterChat(identity){
   let replyTo=null;
   function setReply(label,text){
     replyTo={label,text:text.slice(0,80)};
-    replyBar.replaceChildren(el("div","Replying to "+label+": "+replyTo.text),el("span","✕"));
+    replyBar.replaceChildren(el("div","Replying to "+dispName(label)+": "+replyTo.text),el("span","✕"));
     replyBar.lastChild.onclick=()=>{replyTo=null;replyBar.style.display="none"};
     replyBar.style.display="flex";
   }
 
   async function deleteMsg(docId,m){
     if(!confirm("Delete this message?"))return;
-    try{await addDoc(collection(db,"messengerDeleted"),{label:m.label,role:m.role,text:m.text,deletedBy:identity.label,at:serverTimestamp()})}catch(e){}
+    try{await addDoc(collection(db,"messengerDeleted"),{label:m.label,role:m.role,text:m.img?"[image]":m.text,deletedBy:identity.label,at:serverTimestamp()})}catch(e){}
     try{await updateDoc(doc(db,"messengerMessages",docId),{deleted:true,text:""})}catch(e){}
   }
   async function editMsg(docId,m){
@@ -255,42 +485,51 @@ function enterChat(identity){
     if(nv!=null&&nv.trim()!==""){try{await updateDoc(doc(db,"messengerMessages",docId),{text:nv.trim(),edited:true})}catch(e){}}
   }
 
-  onSnapshot(query(collection(db,"messengerMessages"),orderBy("at"),limitToLast(200)),snap=>{
+  let lastMsgSnap=null;
+  function renderMsgs(){
+    if(!lastMsgSnap)return;
     msgs.replaceChildren();
-    snap.forEach(d=>{
+    lastMsgSnap.forEach(d=>{
       const m=d.data();
       const mine=m.label===identity.label;
       const b=el("div","","bubble "+(mine?"me":"them"));
-      if(!mine){const lbl=el("span",m.label,"lbl"+(m.role==="admin"?" admin-lbl":""));b.appendChild(lbl);}
+      if(!mine){
+        const head=el("div","","msg-head");
+        const au=usersByLabel.get(m.label);
+        const av=avatarEl(au,"tiny");
+        av.onclick=()=>openProfile(m.label,false);
+        const lbl=el("span",dispName(m.label),"lbl"+(m.role==="admin"?" admin-lbl":""));
+        lbl.onclick=()=>openProfile(m.label,false);
+        head.append(av,lbl);
+        b.appendChild(head);
+      }
       if(m.deleted){
         b.classList.add("deleted-msg");
         b.appendChild(document.createTextNode("This message was deleted."));
         msgs.appendChild(b);
         return;
       }
-      if(m.replyTo){const q=el("div",m.replyTo.label+": "+m.replyTo.text,"quote");b.appendChild(q);}
-      b.appendChild(document.createTextNode(m.text));
+      if(m.replyTo){const q=el("div",dispName(m.replyTo.label)+": "+m.replyTo.text,"quote");b.appendChild(q);}
+      if(m.img){
+        const im=new Image();im.src=m.img;im.className="pic";im.draggable=false;
+        im.onclick=()=>{if(Date.now()-menuOpenedAt>600)viewImage(m.img)};
+        b.appendChild(im);
+      }
+      if(m.text)b.appendChild(document.createTextNode(m.text));
       if(m.edited)b.appendChild(el("span"," (edited)","edited-tag"));
-      const actions=el("div","","msg-actions");
-      const replySpan=el("span","Reply");replySpan.onclick=()=>setReply(m.label,m.text);
-      actions.appendChild(replySpan);
+      const items=[];
+      if(!mine)items.push({label:"View profile",run:()=>openProfile(m.label,false)});
+      items.push({label:"Reply",run:()=>setReply(m.label,m.img?"📷 Photo":m.text)});
       const canEdit=(identity.role==="admin"&&m.role==="servant")||(identity.role==="servant"&&mine);
-      if(canEdit){
-        const editSpan=el("span","Edit");
-        editSpan.onclick=()=>editMsg(d.id,m);
-        actions.appendChild(editSpan);
-      }
+      if(canEdit&&!m.img)items.push({label:"Edit",run:()=>editMsg(d.id,m)});
       const canDelete=identity.role==="admin"||mine;
-      if(canDelete){
-        const delSpan=el("span","Delete");
-        delSpan.onclick=()=>deleteMsg(d.id,m);
-        actions.appendChild(delSpan);
-      }
-      b.appendChild(actions);
+      if(canDelete)items.push({label:"Delete",danger:true,run:()=>deleteMsg(d.id,m)});
+      attachLongPress(b,(x,y)=>showMenu(x,y,items));
       msgs.appendChild(b);
     });
     msgs.scrollTop=msgs.scrollHeight;
-  });
+  }
+  onSnapshot(query(collection(db,"messengerMessages"),orderBy("at"),limitToLast(200)),snap=>{lastMsgSnap=snap;renderMsgs()});
 
   async function sendMsg(){
     const text=input.value.trim();if(!text)return;
@@ -329,13 +568,17 @@ function enterChat(identity){
         snap.forEach(d=>{
           const u=d.data();
           if(u.role==="admin")return;
-          const lastSeen=u.lastSeen&&u.lastSeen.toDate?u.lastSeen.toDate().getTime():0;
-          const online=Date.now()-lastSeen<ONLINE_WINDOW_MS;
+          const online=isOnline(u);
           const row=el("div","","urow");
-          const left=el("div");left.innerHTML="<span class='dot "+(online?"on":"off")+"'></span>"+u.label;
+          const left=el("div","","urow-left");
+          left.appendChild(avatarEl(u,"tiny"));
+          left.appendChild(el("span","","dot "+(online?"on":"off")));
+          left.appendChild(el("span",dispName(u.label)));
           const btn=el("button",u.blocked?"Unblock":"Block");
           btn.onclick=async()=>{try{await updateDoc(doc(db,"messengerUsers",d.id),{blocked:!u.blocked})}catch(e){}};
-          row.append(left,btn);
+          const pf=el("button","Profile","alt");
+          pf.onclick=()=>{panel.classList.remove("open");overlay.style.display="none";openProfile(u.label,false)};
+          row.append(left,pf,btn);
           body.appendChild(row);
         });
         if(!body.children.length)body.appendChild(el("p","No servants have joined yet."));
@@ -365,7 +608,9 @@ function enterChat(identity){
           const h=d.data();
           const at=h.at&&h.at.toDate?h.at.toDate():null;
           const item=el("div","","del-item");
-          item.innerHTML="<b>"+h.label+"</b> ("+(at?at.toLocaleString():"")+")<br>"+(h.text||"").replace(/</g,"&lt;")+"<br><small>deleted by "+h.deletedBy+"</small>";
+          const b=el("b",h.label);
+          item.append(b,document.createTextNode(" ("+(at?at.toLocaleString():"")+") — "+(h.text||"")),el("br"));
+          item.appendChild(el("small","deleted by "+h.deletedBy));
           body.appendChild(item);
         });
         if(!body.children.length)body.appendChild(el("p","No deleted messages."));
