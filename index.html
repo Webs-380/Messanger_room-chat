@@ -16,72 +16,79 @@ button{padding:13px 26px;border:0;border-radius:30px;background:linear-gradient(
 .err{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:4px 0}
 .chat-wrap{display:flex;flex-direction:column;height:100vh}
 .chat-head{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:var(--card);gap:8px;flex-wrap:wrap}
-.chat-head b{color:var(--gold)}
-.icon-btn{width:auto;padding:8px 12px;font-size:.8rem;border-radius:10px}
+.icon-btn{width:auto;padding:8px 10px;border-radius:10px;display:inline-flex;align-items:center;gap:5px;font-size:.8rem}
+.icon-btn svg{flex:none}
 .alert-banner{background:#3a1414;border:1px solid var(--danger);color:#ffd0d0;padding:10px 14px;font-size:.85rem;display:none}
 .block-banner{background:#3a1414;border:1px solid var(--danger);color:#ffd0d0;padding:16px;text-align:center;font-weight:600}
 .msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-.bubble{max-width:78%;padding:9px 14px;border-radius:14px;font-size:.92rem;word-wrap:break-word;position:relative}
+.bubble{max-width:78%;padding:9px 14px;border-radius:14px;font-size:.92rem;word-wrap:break-word;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .me{align-self:flex-end;background:linear-gradient(90deg,#ff6b4a,var(--gold));color:#190d05;border-bottom-right-radius:4px}
 .them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
 .them .lbl{display:block;font-size:.72rem;color:var(--gold);margin-bottom:2px}
 .admin-lbl{color:#ff6b4a!important}
 .quote{border-left:3px solid var(--gold);padding:3px 8px;font-size:.78rem;opacity:.8;margin-bottom:5px;border-radius:4px;background:rgba(0,0,0,.15)}
-.bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.ctx-menu{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0;z-index:60;min-width:150px;box-shadow:0 10px 30px #000a}
-.ctx-menu div{padding:10px 16px;font-size:.85rem;cursor:pointer;text-align:left}
+.ctx-menu{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0;z-index:60;min-width:160px;box-shadow:0 10px 30px #000a}
+.ctx-menu div{padding:10px 16px;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:8px}
 .ctx-menu div:hover{background:var(--line)}
 .ctx-menu div.danger{color:var(--danger)}
 .bubble img.pic{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-bottom:4px;cursor:pointer}
 .img-viewer{position:fixed;inset:0;background:#000c;z-index:70;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 .img-viewer img{max-width:95vw;max-height:95vh;border-radius:8px}
-.composer .attach{padding:12px 14px;font-size:1rem}
+.composer-wrap{border-top:1px solid var(--line);background:var(--card)}
+.reply-preview{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:.78rem;background:var(--bg);border-bottom:1px solid var(--line)}
+.reply-preview span{opacity:.6;cursor:pointer}
+.composer{display:flex;gap:6px;padding:10px 12px;align-items:center}
+.composer input{margin:0;flex:1;padding:10px 14px}
+.composer button{width:auto;padding:10px 16px;margin:0}
+.c-btn{background:var(--line);color:var(--txt);padding:10px;border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin:0}
+.c-btn.active{background:var(--danger);color:#fff}
+.c-btn.send-btn{background:linear-gradient(90deg,#ff6b4a,var(--gold));color:#190d05}
+.rec-timer{font-size:.78rem;color:var(--danger);font-weight:700;min-width:36px;text-align:center;display:none}
+.voice-bubble{display:flex;align-items:center;gap:8px;padding:2px 0}
+.voice-bubble audio{flex:1;height:32px;min-width:160px;max-width:220px}
+.voice-bubble audio::-webkit-media-controls-panel{background:transparent}
+.voice-dur{font-size:.72rem;opacity:.7;white-space:nowrap}
+.edited-tag{font-size:.72rem;font-weight:700;margin-left:6px;color:var(--gold);opacity:.9}
+.deleted-msg{font-style:italic;opacity:.6}
+small{color:var(--mut)}
 .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}
-.avatar.tiny{width:20px;height:20px}
+.avatar.tiny{width:22px;height:22px}
 .avatar.big{width:84px;height:84px}
 .avatar-fb{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#ff6b4a,var(--gold));color:#190d05;font-weight:700;font-size:.9rem}
-.avatar-fb.tiny{font-size:.6rem}
+.avatar-fb.tiny{font-size:.65rem}
 .avatar-fb.big{font-size:1.9rem}
 .who{display:flex;align-items:center;gap:10px;cursor:pointer}
 .who b{color:var(--gold)}
 .pf-role{font-size:.72rem;color:var(--mut)}
-.pf-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.pf-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .pf-card{position:fixed;inset:0;background:#000a;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
 .pf-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:340px;max-width:92vw;max-height:85vh;overflow-y:auto;text-align:left}
 .pf-box h2{margin:0;font-size:1.05rem;color:var(--txt)}
 .pf-box h3{margin:14px 0 6px;color:var(--gold);font-size:.85rem}
 .pf-row{font-size:.8rem;padding:7px 0;border-bottom:1px solid var(--line)}
 .pf-row b{color:var(--gold)}
-.urow-left{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.msg-head{display:flex;align-items:center;gap:6px;margin-bottom:2px}
-.edited-tag{font-size:.72rem;font-weight:700;margin-left:6px;color:var(--gold);opacity:.9}
-.deleted-msg{font-style:italic;opacity:.6}
-.composer-wrap{border-top:1px solid var(--line);background:var(--card)}
-.reply-preview{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:.78rem;background:var(--bg);border-bottom:1px solid var(--line)}
-.reply-preview span{opacity:.6;cursor:pointer}
-.composer{display:flex;gap:8px;padding:12px}
-.composer input{margin:0;flex:1}
-.composer button{width:auto;padding:12px 20px}
-small{color:var(--mut)}
+.urow-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.msg-head{display:flex;align-items:center;gap:6px;margin-bottom:3px}
 .panel{position:fixed;top:0;right:0;height:100%;width:300px;max-width:85vw;background:var(--card);border-left:1px solid var(--line);z-index:50;transform:translateX(100%);transition:transform .2s;overflow-y:auto;padding:16px}
 .panel.open{transform:translateX(0)}
 .panel h3{margin:0 0 10px;color:var(--gold);font-size:.95rem}
 .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .tabs button{padding:7px 10px;font-size:.78rem;border-radius:8px;width:auto}
 .tabs button.off{background:var(--line);color:var(--txt)}
-.urow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.82rem;gap:8px}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.urow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.82rem;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .dot.on{background:var(--ok)}.dot.off{background:var(--mut)}
 .urow button{width:auto;padding:5px 10px;font-size:.72rem}
 .hist{font-size:.78rem;padding:6px 0;border-bottom:1px solid var(--line)}
 .del-item{font-size:.78rem;padding:8px 0;border-bottom:1px solid var(--line)}
 .del-item b{color:var(--gold)}
 .overlay{position:fixed;inset:0;background:#000a;z-index:40}
+.danger-btn{background:#3a1414;color:var(--danger);border:1px solid var(--danger);margin-top:8px}
 </style></head><body>
 <div id="app"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnrubpQY",authDomain:"room-chat-90e4b.firebaseapp.com",projectId:"room-chat-90e4b",storageBucket:"room-chat-90e4b.firebasestorage.app",messagingSenderId:"564682170594",appId:"1:564682170594:web:199dab9666ed65e72c3ebb"}));
 
 const ADMIN_KEY="it_is-myroom";
@@ -97,18 +104,34 @@ const randId=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return [.
 const safeId=s=>s.replace(/[^a-z0-9_-]/gi,"_").slice(0,120);
 const dispName=l=>(l||"").replace(/^normal-user:\s*/,"");
 const isOnline=u=>{const t=u&&u.lastSeen&&u.lastSeen.toDate?u.lastSeen.toDate().getTime():0;return Date.now()-t<ONLINE_WINDOW_MS};
+
+/* ── SVG icon helpers ── */
+const svg=(d,vb)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox",vb||"0 0 24 24");s.setAttribute("width","18");s.setAttribute("height","18");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","2");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.innerHTML=d;return s};
+const IC={
+  theme:   ()=>svg('<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'),
+  panel:   ()=>svg('<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>'),
+  search:  ()=>svg('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'),
+  logout:  ()=>svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'),
+  image:   ()=>svg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>'),
+  mic:     ()=>svg('<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'),
+  send:    ()=>svg('<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'),
+  reply:   ()=>svg('<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
+  edit:    ()=>svg('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'),
+  trash:   ()=>svg('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>'),
+  user:    ()=>svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  play:    ()=>svg('<polygon points="5 3 19 12 5 21 5 3"/>'),
+  crown:   ()=>svg('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+};
+
 function avatarEl(u,size){
-  const cls="avatar"+(size?" "+size:"");
-  if(u&&u.avatar){
-    const i=new Image();i.src=u.avatar;i.className=cls;i.draggable=false;
-    return i;
-  }
+  if(u&&u.avatar){const i=new Image();i.src=u.avatar;i.className="avatar"+(size?" "+size:"");i.draggable=false;return i;}
   const d=el("div","","avatar avatar-fb"+(size?" "+size:""));
-  if(u&&u.role==="admin")d.textContent="👑";
+  if(u&&u.role==="admin"){d.appendChild(IC.crown());}
   else d.textContent=(dispName(u?u.label:"")[0]||"?").toUpperCase();
   return d;
 }
 
+/* ── Long-press / context menu ── */
 let activeMenu=null,menuOpenedAt=0;
 function closeMenu(){if(activeMenu){activeMenu.remove();activeMenu=null}}
 document.addEventListener("pointerdown",e=>{if(activeMenu&&!activeMenu.contains(e.target))closeMenu()},true);
@@ -118,7 +141,9 @@ function showMenu(x,y,items){
   closeMenu();
   const menu=el("div","","ctx-menu");
   items.forEach(it=>{
-    const row=el("div",it.label,it.danger?"danger":"");
+    const row=el("div","",it.danger?"danger":"");
+    if(it.icon)row.appendChild(it.icon());
+    row.appendChild(document.createTextNode(it.label));
     row.onclick=()=>{closeMenu();it.run()};
     menu.appendChild(row);
   });
@@ -142,6 +167,7 @@ function attachLongPress(target,openMenu){
   target.addEventListener("contextmenu",e=>{e.preventDefault();cancel();openMenu(e.clientX,e.clientY)});
 }
 
+/* ── Image viewer ── */
 function viewImage(src){
   const v=el("div","","img-viewer");
   const im=new Image();im.src=src;im.draggable=false;
@@ -149,6 +175,7 @@ function viewImage(src){
   document.body.appendChild(v);
 }
 
+/* ── Image compression ── */
 function compressImage(file){
   return new Promise((res,rej)=>{
     const fr=new FileReader();
@@ -169,6 +196,23 @@ function compressImage(file){
     fr.onerror=rej;fr.readAsDataURL(file);
   });
 }
+
+/* ── Audio → base64 ── */
+function audioBlobToBase64(blob){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      let url=fr.result;
+      while(url.length>900000){/* already smallest possible */break}
+      res(url);
+    };
+    fr.onerror=rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+/* ── Format seconds ── */
+const fmtSec=s=>{const m=Math.floor(s/60);return m+":"+(s%60<10?"0":"")+Math.floor(s%60)};
 
 if(localStorage.getItem("roomTheme")==="light")document.documentElement.classList.add("light");
 
@@ -202,13 +246,13 @@ function showAdminLogin(){
   function saveFails(f){try{localStorage.setItem("roomAdminFails",JSON.stringify(f))}catch(e){}}
   function renderLockState(){
     const f=readFails();
-    if(f.count>=3 && Date.now()-f.lastAt<LOCKOUT_MS){
+    if(f.count>=3&&Date.now()-f.lastAt<LOCKOUT_MS){
       input.disabled=true;submit.disabled=true;
       if(tickTimer)clearInterval(tickTimer);
       tickTimer=setInterval(()=>{
         const left=Math.ceil((f.lastAt+LOCKOUT_MS-Date.now())/1000);
         if(left<=0){clearInterval(tickTimer);saveFails({count:0,lastAt:0});input.disabled=false;submit.disabled=false;err.textContent="";}
-        else{err.textContent="You can't enter the key. Try again after "+left+"s.";}
+        else err.textContent="Locked out. Try again in "+left+"s.";
       },500);
     }
   }
@@ -216,11 +260,11 @@ function showAdminLogin(){
 
   submit.onclick=async()=>{
     const f=readFails();
-    if(f.count>=3 && Date.now()-f.lastAt<LOCKOUT_MS)return;
+    if(f.count>=3&&Date.now()-f.lastAt<LOCKOUT_MS)return;
     if(input.value!==ADMIN_KEY){
       const nf={count:(f.count||0)+1,lastAt:Date.now()};saveFails(nf);
-      if(nf.count>=3){renderLockState();}
-      else{err.textContent="Wrong key. "+(3-nf.count)+" attempt(s) left before a "+Math.round(LOCKOUT_MS/1000)+"s lockout.";}
+      if(nf.count>=3)renderLockState();
+      else err.textContent="Wrong key. "+(3-nf.count)+" attempt(s) left.";
       return;
     }
     submit.disabled=true;err.textContent="Checking...";
@@ -280,49 +324,48 @@ function enterChat(identity){
   const wrap=el("div","","chat-wrap");
   const head=el("div","","chat-head");
   const who=el("div","","who");
-  const themeBtn=el("button","Theme","alt icon-btn");
-  const lookupBtn=el("button","🔎","alt icon-btn");
-  const panelBtn=el("button","Admin panel","alt icon-btn");
-  const logout=el("button","Log out","alt icon-btn");
+
+  /* header buttons */
+  const themeBtn=el("button","","alt icon-btn");themeBtn.appendChild(IC.theme());themeBtn.title="Toggle theme";
+  const panelBtn=el("button","","alt icon-btn");panelBtn.appendChild(IC.panel());panelBtn.title="Admin panel";
+  const lookupBtn=el("button","","alt icon-btn");lookupBtn.appendChild(IC.search());lookupBtn.title="Deleted messages";
+  const logout=el("button","","alt icon-btn");logout.appendChild(IC.logout());logout.title="Log out";
   head.append(who);
   if(identity.role==="admin")head.append(panelBtn,lookupBtn);
   head.append(themeBtn,logout);
+
   const banner=el("div","","alert-banner");
-  const blockBanner=el("div","","block-banner");blockBanner.style.display="none";
-  blockBanner.textContent="You have been blocked by Admin.";
+  const blockBanner=el("div","You have been blocked by Admin.","block-banner");blockBanner.style.display="none";
   const msgs=el("div","","msgs");
   const composerWrap=el("div","","composer-wrap");
   const replyBar=el("div","","reply-preview");replyBar.style.display="none";
   const composer=el("div","","composer");
-  const input=el("input");input.placeholder="Type a message...";
-  const attach=el("button","📷");attach.className="attach";attach.title="Send a picture";
+
+  /* image input */
+  const imgBtn=el("button","","c-btn");imgBtn.appendChild(IC.image());imgBtn.title="Send image";
   const fileInput=el("input");fileInput.type="file";fileInput.accept="image/*";fileInput.style.display="none";
-  const send=el("button","Send");
-  composer.append(attach,fileInput,input,send);
-  attach.onclick=()=>fileInput.click();
-  fileInput.onchange=async()=>{
-    const file=fileInput.files&&fileInput.files[0];
-    fileInput.value="";
-    if(!file)return;
-    if(file.size>10*1024*1024){alert("That image is too large (max 10 MB).");return}
-    send.disabled=true;send.textContent="Sending...";
-    try{
-      const img=await compressImage(file);
-      const data={label:identity.label,role:identity.role,at:serverTimestamp(),img};
-      const text=input.value.trim();
-      if(text){data.text=text;input.value=""}
-      await addDoc(collection(db,"messengerMessages"),data);
-    }catch(e){alert("Could not send that image.")}
-    finally{send.disabled=false;send.textContent="Send"}
-  };
+  imgBtn.onclick=()=>fileInput.click();
+
+  /* text input + send */
+  const input=el("input");input.placeholder="Type a message...";
+  const sendBtn=el("button","","c-btn send-btn");sendBtn.appendChild(IC.send());sendBtn.title="Send";
+
+  /* mic button + recording timer */
+  const micBtn=el("button","","c-btn");micBtn.appendChild(IC.mic());micBtn.title="Hold to record voice";
+  const recTimer=el("div","0:00","rec-timer");
+
+  composer.append(imgBtn,fileInput,input,micBtn,recTimer,sendBtn);
   composerWrap.append(replyBar,composer);
   wrap.append(head,banner,blockBanner,msgs,composerWrap);
   app.replaceChildren(wrap);
 
+  /* ── theme ── */
   themeBtn.onclick=()=>{
     document.documentElement.classList.toggle("light");
     localStorage.setItem("roomTheme",document.documentElement.classList.contains("light")?"light":"dark");
   };
+
+  /* ── logout ── */
   let adminHeartbeatId=null;
   logout.onclick=async()=>{
     if(adminHeartbeatId){clearInterval(adminHeartbeatId);adminHeartbeatId=null}
@@ -335,17 +378,18 @@ function enterChat(identity){
 
   addDoc(collection(db,"messengerHistory"),{label:identity.label,role:identity.role,event:"login",at:serverTimestamp()}).catch(()=>{});
 
-  setInterval(()=>{
-    setDoc(doc(db,"messengerUsers",identity.uid),{label:identity.label,role:identity.role,name:identity.role==="admin"?"Admin":dispName(identity.label),online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
-  },HEARTBEAT_MS);
-  setDoc(doc(db,"messengerUsers",identity.uid),{label:identity.label,role:identity.role,name:identity.role==="admin"?"Admin":dispName(identity.label),online:true,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
+  /* ── presence heartbeat ── */
+  const hbPatch=()=>({label:identity.label,role:identity.role,name:identity.role==="admin"?"Admin":dispName(identity.label),online:true,lastSeen:serverTimestamp()});
+  setInterval(()=>setDoc(doc(db,"messengerUsers",identity.uid),hbPatch(),{merge:true}).catch(()=>{}),HEARTBEAT_MS);
+  setDoc(doc(db,"messengerUsers",identity.uid),hbPatch(),{merge:true}).catch(()=>{});
 
+  /* ── user directory ── */
   const usersByLabel=new Map();
   function renderHeaderProfile(){
     const me=usersByLabel.get(identity.label)||{label:identity.label,role:identity.role};
     const txt=el("div");
-    txt.appendChild(el("b",dispName(me.label)));
-    txt.appendChild(el("div",identity.role==="admin"?"Admin":"Member","pf-role"));
+    txt.appendChild(el("b",identity.role==="admin"?"Admin":dispName(me.label)));
+    txt.appendChild(el("div",identity.role==="admin"?"Administrator":"Member","pf-role"));
     who.replaceChildren(avatarEl(me,""),txt);
   }
   who.onclick=()=>openProfile(identity.label,true);
@@ -357,39 +401,42 @@ function enterChat(identity){
     renderMsgs();
   });
 
+  /* ── profile modal ── */
   let pfCard=null;
   function closeProfile(){if(pfCard){pfCard.remove();pfCard=null}}
   function openProfile(targetLabel,own){
     closeProfile();closeMenu();
     const viewerAdmin=identity.role==="admin";
-    const u=own?{label:identity.label,role:identity.role}:usersByLabel.get(targetLabel)||{label:targetLabel,role:targetLabel==="Admin"?"admin":"servant"};
+    const uLive=own?(usersByLabel.get(identity.label)||{label:identity.label,role:identity.role}):usersByLabel.get(targetLabel)||{label:targetLabel,role:targetLabel==="Admin"?"admin":"servant"};
+    let u=Object.assign({},uLive);
     const role=u.role||"servant";
     const card=el("div","","pf-card");
     const box=el("div","","pf-box");
     card.appendChild(box);
     card.onclick=e=>{if(e.target===card)closeProfile()};
     document.body.appendChild(card);pfCard=card;
-    const head=el("div","","pf-head");
+    const pfHead=el("div","","pf-head");
     let av=avatarEl(u,"big");
-    head.appendChild(av);
+    pfHead.appendChild(av);
     const tWrap=el("div");
-    tWrap.appendChild(el("h2",dispName(u.label)));
-    tWrap.appendChild(el("div",role==="admin"?"Admin":"Member","pf-role"));
-    head.appendChild(tWrap);
-    box.appendChild(head);
+    tWrap.appendChild(el("h2",own&&identity.role==="admin"?"Admin":dispName(u.label)));
+    tWrap.appendChild(el("div",role==="admin"?"Administrator":"Member","pf-role"));
+    pfHead.appendChild(tWrap);
+    box.appendChild(pfHead);
     const rows=el("div");box.appendChild(rows);
     const row=(k,v)=>{const r=el("div","","pf-row");r.appendChild(el("b",k+": "));r.appendChild(document.createTextNode(v==null||v===""?"—":v));rows.appendChild(r)};
     const lastSeen=u.lastSeen&&u.lastSeen.toDate?u.lastSeen.toDate():null;
 
     if(own&&identity.role==="admin"){
-      row("Profile","Fixed — the admin name and picture cannot be changed");
       row("Role","Administrator");
       row("Status","Online");
+      row("Note","Admin name and picture are fixed");
       return;
     }
     if(own){
+      /* editable servant profile */
       const nameIn=el("input");nameIn.placeholder="Display name";nameIn.value=dispName(identity.label);
-      const bioIn=el("input");bioIn.placeholder="About you (short bio)";bioIn.value=u.bio||"";
+      const bioIn=el("input");bioIn.placeholder="Short bio (optional)";bioIn.value=u.bio||"";
       const picBtn=el("button","Change picture","alt icon-btn");
       const fi=el("input");fi.type="file";fi.accept="image/*";fi.style.display="none";
       let newAvatar=null;
@@ -401,7 +448,7 @@ function enterChat(identity){
         try{
           newAvatar=await compressImage(f);
           const ni=new Image();ni.src=newAvatar;ni.className="avatar big";ni.draggable=false;
-          head.replaceChild(ni,av);av=ni;
+          pfHead.replaceChild(ni,av);av=ni;
         }catch(e){alert("Could not use that image.")}
       };
       const save=el("button","Save profile");
@@ -422,13 +469,14 @@ function enterChat(identity){
       return;
     }
     if(viewerAdmin){
+      /* admin viewing a servant */
       row("Status",isOnline(u)?"Online":"Offline");
       row("Last seen",lastSeen?lastSeen.toLocaleString():"—");
       row("About",u.bio||"—");
       row("Blocked",u.blocked?"Yes":"No");
-      const btn=el("button",u.blocked?"Unblock":"Block","alt icon-btn");
-      btn.onclick=async()=>{try{await updateDoc(doc(db,"messengerUsers",u._id),{blocked:!u.blocked})}catch(e){}};
-      box.appendChild(btn);
+      const blockBtn=el("button",u.blocked?"Unblock":"Block","alt icon-btn");
+      blockBtn.onclick=async()=>{try{await updateDoc(doc(db,"messengerUsers",u._id),{blocked:!u.blocked})}catch(e){}};
+      box.appendChild(blockBtn);
       box.appendChild(el("h3","Recent activity"));
       const hl=el("div");box.appendChild(hl);
       (async()=>{
@@ -447,21 +495,21 @@ function enterChat(identity){
       })();
       return;
     }
+    /* servant viewing someone else */
     row("Status",isOnline(u)?"Online":"Offline");
   }
 
+  /* ── admin session lock ── */
   if(identity.role==="admin"){
     setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,clientAt:Date.now(),active:true},{merge:true}).catch(()=>{});
-    adminHeartbeatId=setInterval(()=>{setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,clientAt:Date.now(),active:true}).catch(()=>{})},HEARTBEAT_MS);
-    const _markInactive=()=>{
-      updateDoc(doc(db,"messengerSession","admin"),{active:false,clientAt:0}).catch(()=>{});
-    };
+    adminHeartbeatId=setInterval(()=>setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,clientAt:Date.now(),active:true}).catch(()=>{}),HEARTBEAT_MS);
+    const _markInactive=()=>updateDoc(doc(db,"messengerSession","admin"),{active:false,clientAt:0}).catch(()=>{});
     window.addEventListener("pagehide",_markInactive);
     window.addEventListener("beforeunload",_markInactive);
     onSnapshot(query(collection(db,"messengerAlerts"),orderBy("at","desc"),limit(1)),snap=>{
       snap.forEach(d=>{
         const a=d.data();const at=a.at&&a.at.toDate?a.at.toDate().getTime():0;
-        if(at>loginAt){banner.textContent="⚠ "+a.msg;banner.style.display="block";setTimeout(()=>banner.style.display="none",8000);}
+        if(at>loginAt){banner.textContent="Warning: "+a.msg;banner.style.display="block";setTimeout(()=>banner.style.display="none",8000);}
       });
     });
   }else{
@@ -472,24 +520,91 @@ function enterChat(identity){
     });
   }
 
+  /* ── reply bar ── */
   let replyTo=null;
   function setReply(label,text){
     replyTo={label,text:text.slice(0,80)};
-    replyBar.replaceChildren(el("div","Replying to "+dispName(label)+": "+replyTo.text),el("span","✕"));
-    replyBar.lastChild.onclick=()=>{replyTo=null;replyBar.style.display="none"};
+    const cancel=el("span","✕");
+    cancel.onclick=()=>{replyTo=null;replyBar.style.display="none"};
+    replyBar.replaceChildren(el("div","Replying to "+dispName(label)+": "+replyTo.text),cancel);
     replyBar.style.display="flex";
   }
 
+  /* ── delete / edit ── */
   async function deleteMsg(docId,m){
     if(!confirm("Delete this message?"))return;
-    try{await addDoc(collection(db,"messengerDeleted"),{label:m.label,role:m.role,text:m.img?"[image]":m.text,deletedBy:identity.label,at:serverTimestamp()})}catch(e){}
+    try{await addDoc(collection(db,"messengerDeleted"),{label:m.label,role:m.role,text:m.img?"[image]":m.audio?"[voice]":m.text,deletedBy:identity.label,at:serverTimestamp()})}catch(e){}
     try{await updateDoc(doc(db,"messengerMessages",docId),{deleted:true,text:""})}catch(e){}
   }
   async function editMsg(docId,m){
     const nv=prompt("Edit message:",m.text);
-    if(nv!=null&&nv.trim()!==""){try{await updateDoc(doc(db,"messengerMessages",docId),{text:nv.trim(),edited:true})}catch(e){}}
+    if(nv!=null&&nv.trim()!=="")try{await updateDoc(doc(db,"messengerMessages",docId),{text:nv.trim(),edited:true})}catch(e){}
   }
 
+  /* ── image upload ── */
+  fileInput.onchange=async()=>{
+    const file=fileInput.files&&fileInput.files[0];fileInput.value="";
+    if(!file)return;
+    if(file.size>10*1024*1024){alert("That image is too large (max 10 MB).");return}
+    sendBtn.disabled=true;
+    try{
+      const img=await compressImage(file);
+      const data={label:identity.label,role:identity.role,at:serverTimestamp(),img};
+      const text=input.value.trim();if(text){data.text=text;input.value=""}
+      if(replyTo)data.replyTo=replyTo;
+      replyTo=null;replyBar.style.display="none";
+      await addDoc(collection(db,"messengerMessages"),data);
+    }catch(e){alert("Could not send that image.")}
+    finally{sendBtn.disabled=false;}
+  };
+
+  /* ── voice recording (press-and-hold) ── */
+  let mediaRecorder=null,audioChunks=[],recInterval=null,recSeconds=0;
+
+  async function startRecording(){
+    if(mediaRecorder)return;
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+    catch(e){alert("Microphone access denied.");return}
+    audioChunks=[];recSeconds=0;
+    const mimeType=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":
+                   MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"audio/mp4";
+    mediaRecorder=new MediaRecorder(stream,{mimeType});
+    mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data)};
+    mediaRecorder.start(100);
+    micBtn.classList.add("active");
+    recTimer.style.display="block";recTimer.textContent="0:00";
+    recInterval=setInterval(()=>{recSeconds++;recTimer.textContent=fmtSec(recSeconds)},1000);
+  }
+
+  async function stopRecording(send){
+    if(!mediaRecorder)return;
+    clearInterval(recInterval);recInterval=null;
+    recTimer.style.display="none";micBtn.classList.remove("active");
+    await new Promise(res=>{mediaRecorder.onstop=res;mediaRecorder.stop()});
+    mediaRecorder.stream.getTracks().forEach(t=>t.stop());
+    mediaRecorder=null;
+    if(!send||audioChunks.length===0)return;
+    const blob=new Blob(audioChunks,{type:audioChunks[0].type||"audio/webm"});
+    if(blob.size>900000){alert("Recording too long. Keep voice messages under ~90 seconds.");return}
+    sendBtn.disabled=true;
+    try{
+      const b64=await audioBlobToBase64(blob);
+      const data={label:identity.label,role:identity.role,at:serverTimestamp(),audio:b64,audioDur:recSeconds};
+      if(replyTo)data.replyTo=replyTo;
+      replyTo=null;replyBar.style.display="none";
+      await addDoc(collection(db,"messengerMessages"),data);
+    }catch(e){alert("Could not send voice message.")}
+    finally{sendBtn.disabled=false;}
+  }
+
+  /* press-and-hold on desktop; touch start/end on mobile */
+  micBtn.addEventListener("pointerdown",e=>{if(e.button===0||e.pointerType==="touch")startRecording()});
+  micBtn.addEventListener("pointerup",()=>stopRecording(true));
+  micBtn.addEventListener("pointerleave",()=>stopRecording(false));
+  micBtn.addEventListener("pointercancel",()=>stopRecording(false));
+
+  /* ── message render ── */
   let lastMsgSnap=null;
   function renderMsgs(){
     if(!lastMsgSnap)return;
@@ -499,36 +614,39 @@ function enterChat(identity){
       const mine=m.label===identity.label;
       const b=el("div","","bubble "+(mine?"me":"them"));
       if(!mine){
-        const head=el("div","","msg-head");
+        const mh=el("div","","msg-head");
         const au=usersByLabel.get(m.label);
         const av=avatarEl(au,"tiny");
         av.onclick=()=>openProfile(m.label,false);
         const lbl=el("span",dispName(m.label),"lbl"+(m.role==="admin"?" admin-lbl":""));
         lbl.onclick=()=>openProfile(m.label,false);
-        head.append(av,lbl);
-        b.appendChild(head);
+        mh.append(av,lbl);b.appendChild(mh);
       }
-      if(m.deleted){
-        b.classList.add("deleted-msg");
-        b.appendChild(document.createTextNode("This message was deleted."));
-        msgs.appendChild(b);
-        return;
-      }
-      if(m.replyTo){const q=el("div",dispName(m.replyTo.label)+": "+m.replyTo.text,"quote");b.appendChild(q);}
+      if(m.deleted){b.classList.add("deleted-msg");b.appendChild(document.createTextNode("This message was deleted."));msgs.appendChild(b);return;}
+      if(m.replyTo){b.appendChild(el("div",dispName(m.replyTo.label)+": "+m.replyTo.text,"quote"));}
       if(m.img){
         const im=new Image();im.src=m.img;im.className="pic";im.draggable=false;
         im.onclick=()=>{if(Date.now()-menuOpenedAt>600)viewImage(m.img)};
         b.appendChild(im);
       }
+      if(m.audio){
+        const vw=el("div","","voice-bubble");
+        const au=el("audio");au.src=m.audio;au.controls=true;au.preload="none";
+        const dur=el("span",m.audioDur?fmtSec(m.audioDur):"","voice-dur");
+        vw.append(au,dur);b.appendChild(vw);
+      }
       if(m.text)b.appendChild(document.createTextNode(m.text));
       if(m.edited)b.appendChild(el("span"," (edited)","edited-tag"));
+
+      /* context menu items */
       const items=[];
-      if(!mine)items.push({label:"View profile",run:()=>openProfile(m.label,false)});
-      items.push({label:"Reply",run:()=>setReply(m.label,m.img?"📷 Photo":m.text)});
+      if(!mine)items.push({label:"View profile",icon:IC.user,run:()=>openProfile(m.label,false)});
+      const replyLabel=m.audio?"Voice message":m.img?"Photo":m.text;
+      items.push({label:"Reply",icon:IC.reply,run:()=>setReply(m.label,replyLabel)});
       const canEdit=(identity.role==="admin"&&m.role==="servant")||(identity.role==="servant"&&mine);
-      if(canEdit&&!m.img)items.push({label:"Edit",run:()=>editMsg(d.id,m)});
+      if(canEdit&&m.text&&!m.img&&!m.audio)items.push({label:"Edit",icon:IC.edit,run:()=>editMsg(d.id,m)});
       const canDelete=identity.role==="admin"||mine;
-      if(canDelete)items.push({label:"Delete",danger:true,run:()=>deleteMsg(d.id,m)});
+      if(canDelete)items.push({label:"Delete",icon:IC.trash,danger:true,run:()=>deleteMsg(d.id,m)});
       attachLongPress(b,(x,y)=>showMenu(x,y,items));
       msgs.appendChild(b);
     });
@@ -536,6 +654,7 @@ function enterChat(identity){
   }
   onSnapshot(query(collection(db,"messengerMessages"),orderBy("at"),limitToLast(200)),snap=>{lastMsgSnap=snap;renderMsgs()});
 
+  /* ── send text ── */
   async function sendMsg(){
     const text=input.value.trim();if(!text)return;
     input.value="";
@@ -544,20 +663,41 @@ function enterChat(identity){
     replyTo=null;replyBar.style.display="none";
     try{await addDoc(collection(db,"messengerMessages"),data)}catch(e){}
   }
-  send.onclick=sendMsg;
+  sendBtn.onclick=sendMsg;
   input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMsg()});
 
+  /* ── admin panel ── */
   if(identity.role==="admin")setupAdminPanel();
   function setupAdminPanel(){
     const overlay=el("div","","overlay");overlay.style.display="none";
     const panel=el("div","","panel");
     const tabs=el("div","","tabs");
     const usersBtn=el("button","Users");
-    const histBtn=el("button","History (24h)","off");
-    const delBtn=el("button","Deleted 🔎","off");
+    const histBtn=el("button","History","off");
+    const delBtn=el("button","Deleted","off");
     tabs.append(usersBtn,histBtn,delBtn);
     const body=el("div");
-    panel.append(el("h3","Admin Panel"),tabs,body);
+
+    /* clear all messages button */
+    const clearBtn=el("button","Clear all messages","danger-btn");
+    clearBtn.onclick=async()=>{
+      if(!confirm("This will permanently delete ALL messages from the chat for everyone. This cannot be undone. Continue?"))return;
+      clearBtn.disabled=true;clearBtn.textContent="Clearing...";
+      try{
+        const snap=await getDocs(collection(db,"messengerMessages"));
+        const batches=[];let batch=writeBatch(db),count=0;
+        snap.forEach(d=>{
+          batch.delete(d.ref);count++;
+          if(count%499===0){batches.push(batch);batch=writeBatch(db);}
+        });
+        batches.push(batch);
+        await Promise.all(batches.map(b=>b.commit()));
+        addDoc(collection(db,"messengerHistory"),{label:identity.label,role:"admin",event:"cleared all messages",at:serverTimestamp()}).catch(()=>{});
+      }catch(e){alert("Could not clear messages: "+(e.message||e));}
+      finally{clearBtn.disabled=false;clearBtn.textContent="Clear all messages";}
+    };
+
+    panel.append(el("h3","Admin Panel"),tabs,body,clearBtn);
     document.body.append(overlay,panel);
     panelBtn.onclick=()=>{panel.classList.add("open");overlay.style.display="block"};
     overlay.onclick=()=>{panel.classList.remove("open");overlay.style.display="none"};
@@ -566,32 +706,26 @@ function enterChat(identity){
     function setActive(btn){[usersBtn,histBtn,delBtn].forEach(x=>x.className=x===btn?"":"off")}
 
     function showUsers(){
-      setActive(usersBtn);
-      body.replaceChildren();
+      setActive(usersBtn);body.replaceChildren();
       onSnapshot(collection(db,"messengerUsers"),snap=>{
         body.replaceChildren();
         snap.forEach(d=>{
-          const u=d.data();
-          if(u.role==="admin")return;
+          const u=d.data();if(u.role==="admin")return;
           const online=isOnline(u);
           const row=el("div","","urow");
           const left=el("div","","urow-left");
-          left.appendChild(avatarEl(u,"tiny"));
-          left.appendChild(el("span","","dot "+(online?"on":"off")));
-          left.appendChild(el("span",dispName(u.label)));
-          const btn=el("button",u.blocked?"Unblock":"Block");
-          btn.onclick=async()=>{try{await updateDoc(doc(db,"messengerUsers",d.id),{blocked:!u.blocked})}catch(e){}};
-          const pf=el("button","Profile","alt");
-          pf.onclick=()=>{panel.classList.remove("open");overlay.style.display="none";openProfile(u.label,false)};
-          row.append(left,pf,btn);
-          body.appendChild(row);
+          left.append(avatarEl(u,"tiny"),el("span","","dot "+(online?"on":"off")),el("span",dispName(u.label)));
+          const blockBtn=el("button",u.blocked?"Unblock":"Block");
+          blockBtn.onclick=async()=>{try{await updateDoc(doc(db,"messengerUsers",d.id),{blocked:!u.blocked})}catch(e){}};
+          const pfBtn=el("button","Profile","alt");
+          pfBtn.onclick=()=>{panel.classList.remove("open");overlay.style.display="none";openProfile(u.label,false)};
+          row.append(left,pfBtn,blockBtn);body.appendChild(row);
         });
         if(!body.children.length)body.appendChild(el("p","No servants have joined yet."));
       });
     }
     function showHistory(){
-      setActive(histBtn);
-      body.replaceChildren();
+      setActive(histBtn);body.replaceChildren();
       onSnapshot(query(collection(db,"messengerHistory"),orderBy("at","desc"),limit(200)),snap=>{
         body.replaceChildren();
         const cutoff=Date.now()-DAY_MS;
@@ -605,17 +739,14 @@ function enterChat(identity){
       });
     }
     function showDeleted(){
-      setActive(delBtn);
-      body.replaceChildren();
+      setActive(delBtn);body.replaceChildren();
       onSnapshot(query(collection(db,"messengerDeleted"),orderBy("at","desc"),limit(200)),snap=>{
         body.replaceChildren();
         snap.forEach(d=>{
           const h=d.data();
           const at=h.at&&h.at.toDate?h.at.toDate():null;
           const item=el("div","","del-item");
-          const b=el("b",h.label);
-          item.append(b,document.createTextNode(" ("+(at?at.toLocaleString():"")+") — "+(h.text||"")),el("br"));
-          item.appendChild(el("small","deleted by "+h.deletedBy));
+          item.append(el("b",h.label),document.createTextNode(" ("+(at?at.toLocaleString():"")+") — "+(h.text||"")),el("br"),el("small","deleted by "+h.deletedBy));
           body.appendChild(item);
         });
         if(!body.children.length)body.appendChild(el("p","No deleted messages."));
