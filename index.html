@@ -50,11 +50,13 @@ button{padding:13px 26px;border:0;border-radius:30px;background:linear-gradient(
 .rec-time{font-size:.78rem;color:var(--danger);font-weight:700;min-width:38px;text-align:center}
 .preview-row{display:none;align-items:center;gap:8px;padding:10px 12px;width:100%}
 .preview-row.show{display:flex}
-.preview-row audio{flex:1;height:36px;min-width:0}
-.voice-bubble{display:flex;align-items:center;gap:8px;padding:2px 0}
-.voice-bubble audio{flex:1;height:32px;min-width:160px;max-width:220px}
-.voice-bubble audio::-webkit-media-controls-panel{background:transparent}
-.voice-dur{font-size:.72rem;opacity:.7;white-space:nowrap}
+.preview-player,.voice-player{display:flex;align-items:center;gap:7px;min-width:0}
+.preview-player{flex:1}
+.voice-player{width:min(230px,62vw);padding:2px 0}
+.voice-play{width:34px;height:34px;padding:0;margin:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.voice-play svg{width:15px;height:15px}
+.voice-progress{flex:1;height:5px;min-width:42px;accent-color:var(--gold);cursor:pointer}
+.voice-dur{font-size:.72rem;opacity:.75;white-space:nowrap;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 .edited-tag{font-size:.72rem;font-weight:700;margin-left:6px;color:var(--gold);opacity:.9}
 .deleted-msg{font-style:italic;opacity:.6}
 small{color:var(--mut)}
@@ -96,9 +98,12 @@ small{color:var(--mut)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,getDoc,getDocs,onSnapshot,query,orderBy,limit,limitToLast,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnrubpQY",authDomain:"room-chat-90e4b.firebaseapp.com",projectId:"room-chat-90e4b",storageBucket:"room-chat-90e4b.firebasestorage.app",messagingSenderId:"564682170594",appId:"1:564682170594:web:199dab9666ed65e72c3ebb"}));
-
-const ADMIN_KEY="it_is-myroom";
+import {getAuth,signInWithEmailAndPassword,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getStorage,ref,uploadString,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+const appInstance=initializeApp({apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnrubpQY",authDomain:"room-chat-90e4b.firebaseapp.com",projectId:"room-chat-90e4b",storageBucket:"room-chat-90e4b.firebasestorage.app",messagingSenderId:"564682170594",appId:"1:564682170594:web:199dab9666ed65e72c3ebb"});
+const db=getFirestore(appInstance);
+const auth=getAuth(appInstance);
+const storage=getStorage(appInstance);
 const LOCKOUT_MS=60000;
 const STALE_SESSION_MS=20000;
 const HEARTBEAT_MS=15000;
@@ -131,6 +136,49 @@ const IC={
   stop:    ()=>svg('<rect x="3" y="3" width="18" height="18" rx="2"/>'),
   discard: ()=>svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
 };
+
+function createVoicePlayer(src,duration,preview=false){
+  const wrap=el("div","",""+(preview?"preview-player":"voice-player"));
+  const audio=el("audio");
+  audio.src=src;audio.preload=preview?"auto":"metadata";
+  audio.controls=false;
+  audio.controlsList="nodownload noplaybackrate";
+  audio.disableRemotePlayback=true;
+  const play=el("button","","voice-play");
+  play.type="button";play.title="Play voice message";play.appendChild(IC.play());
+  const progress=el("input","","voice-progress");
+  progress.type="range";progress.min="0";progress.max="100";progress.value="0";progress.step="0.1";
+  progress.setAttribute("aria-label","Voice progress");
+  const time=el("span",duration?fmtSec(duration):"0:00","voice-dur");
+  wrap.append(play,progress,time);
+
+  function setPlayIcon(isPlaying){
+    play.replaceChildren(isPlaying?IC.stop():IC.play());
+    play.title=isPlaying?"Pause voice message":"Play voice message";
+  }
+  audio.addEventListener("play",()=>{
+    document.querySelectorAll("audio").forEach(other=>{if(other!==audio&&!other.paused)other.pause()});
+    setPlayIcon(true);
+  });
+  audio.addEventListener("pause",()=>setPlayIcon(false));
+  audio.addEventListener("ended",()=>{audio.currentTime=0;progress.value="0";setPlayIcon(false);time.textContent=duration?fmtSec(duration):"0:00"});
+  audio.addEventListener("timeupdate",()=>{
+    const total=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:duration||0;
+    if(total>0)progress.value=String(audio.currentTime/total*100);
+    time.textContent=fmtSec(Math.max(0,Math.ceil(total-audio.currentTime)));
+  });
+  audio.addEventListener("loadedmetadata",()=>{
+    if(Number.isFinite(audio.duration)&&audio.duration>0&&!duration)time.textContent=fmtSec(Math.ceil(audio.duration));
+  });
+  play.onclick=()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause()};
+  progress.oninput=()=>{
+    const total=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:duration||0;
+    if(total>0)audio.currentTime=total*(Number(progress.value)/100);
+  };
+  wrap.audio=audio;
+  wrap.stop=()=>{audio.pause();audio.currentTime=0};
+  return wrap;
+}
 
 function avatarEl(u,size){
   if(u&&u.avatar){const i=new Image();i.src=u.avatar;i.className="avatar"+(size?" "+size:"");i.draggable=false;return i;}
@@ -206,20 +254,6 @@ function compressImage(file){
   });
 }
 
-/* ── Audio → base64 ── */
-function audioBlobToBase64(blob){
-  return new Promise((res,rej)=>{
-    const fr=new FileReader();
-    fr.onload=()=>{
-      let url=fr.result;
-      while(url.length>900000){/* already smallest possible */break}
-      res(url);
-    };
-    fr.onerror=rej;
-    fr.readAsDataURL(blob);
-  });
-}
-
 /* ── Format seconds ── */
 const fmtSec=s=>{const m=Math.floor(s/60);return m+":"+(s%60<10?"0":"")+Math.floor(s%60)};
 
@@ -242,11 +276,12 @@ function showAdminLogin(){
   const c=el("div","","c");
   c.append(el("h1","ADMIN LOGIN"));
   const box=el("div","","box");
-  const input=el("input");input.type="password";input.placeholder="Enter admin key";
+  const email=el("input");email.type="email";email.placeholder="Admin email";email.autocomplete="username";
+  const password=el("input");password.type="password";password.placeholder="Password";password.autocomplete="current-password";
   const err=el("div","","err");
   const submit=el("button","Enter");
   const back=el("button","Back","alt");
-  box.append(input,err,submit);c.append(box,back);
+  box.append(email,password,err,submit);c.append(box,back);
   app.replaceChildren(c);
   back.onclick=showRoleSelect;
 
@@ -256,11 +291,11 @@ function showAdminLogin(){
   function renderLockState(){
     const f=readFails();
     if(f.count>=3&&Date.now()-f.lastAt<LOCKOUT_MS){
-      input.disabled=true;submit.disabled=true;
+      email.disabled=true;password.disabled=true;submit.disabled=true;
       if(tickTimer)clearInterval(tickTimer);
       tickTimer=setInterval(()=>{
         const left=Math.ceil((f.lastAt+LOCKOUT_MS-Date.now())/1000);
-        if(left<=0){clearInterval(tickTimer);saveFails({count:0,lastAt:0});input.disabled=false;submit.disabled=false;err.textContent="";}
+        if(left<=0){clearInterval(tickTimer);saveFails({count:0,lastAt:0});email.disabled=false;password.disabled=false;submit.disabled=false;err.textContent="";}
         else err.textContent="Locked out. Try again in "+left+"s.";
       },500);
     }
@@ -270,13 +305,24 @@ function showAdminLogin(){
   submit.onclick=async()=>{
     const f=readFails();
     if(f.count>=3&&Date.now()-f.lastAt<LOCKOUT_MS)return;
-    if(input.value!==ADMIN_KEY){
+    submit.disabled=true;err.textContent="Checking...";
+    let credential;
+    try{
+      credential=await signInWithEmailAndPassword(auth,email.value.trim(),password.value);
+    }catch(e){
       const nf={count:(f.count||0)+1,lastAt:Date.now()};saveFails(nf);
       if(nf.count>=3)renderLockState();
-      else err.textContent="Wrong key. "+(3-nf.count)+" attempt(s) left.";
+      else err.textContent="Invalid admin credentials. "+(3-nf.count)+" attempt(s) left.";
+      submit.disabled=false;
       return;
     }
-    submit.disabled=true;err.textContent="Checking...";
+    const adminSnap=await getDoc(doc(db,"messengerAdmins",credential.user.uid)).catch(()=>null);
+    if(!adminSnap||!adminSnap.exists()||adminSnap.data().enabled!==true){
+      await signOut(auth).catch(()=>{});
+      err.textContent="This account is not an enabled admin.";
+      submit.disabled=false;
+      return;
+    }
     const sessRef=doc(db,"messengerSession","admin");
     let active=false;
     try{
@@ -315,7 +361,11 @@ function showServantLogin(){
     const name=input.value.trim();
     if(!name){err.textContent="Please enter a username.";return}
     const label="normal-user: "+name;
-    const uid=safeId(label);
+    let credential;
+    try{
+      credential=auth.currentUser?{user:auth.currentUser}:await signInAnonymously(auth);
+    }catch(e){err.textContent="Could not start a secure chat session.";return}
+    const uid=credential.user.uid;
     let finalLabel=label;
     try{
       const snap=await getDoc(doc(db,"messengerUsers",uid));
@@ -329,7 +379,7 @@ function showServantLogin(){
 
 function enterChat(identity){
   const loginAt=Date.now();
-  identity.uid=identity.uid||safeId(identity.label);
+  identity.uid=auth.currentUser?auth.currentUser.uid:(identity.uid||safeId(identity.label));
   const wrap=el("div","","chat-wrap");
   const head=el("div","","chat-head");
   const who=el("div","","who");
@@ -372,10 +422,10 @@ function enterChat(identity){
 
   /* preview row: audio player + send + discard */
   const previewRow=el("div","","preview-row");
-  const previewAudio=el("audio");previewAudio.controls=true;previewAudio.preload="auto";
+  let previewPlayer=null;
   const prevSendBtn=el("button","","c-btn send-btn");prevSendBtn.appendChild(IC.send());prevSendBtn.title="Send voice message";
   const prevDiscardBtn=el("button","","c-btn");prevDiscardBtn.appendChild(IC.discard());prevDiscardBtn.title="Discard";
-  previewRow.append(previewAudio,prevSendBtn,prevDiscardBtn);
+  previewRow.append(prevSendBtn,prevDiscardBtn);
 
   composer.append(imgBtn,fileInput,input,micBtn,sendBtn);
   composerWrap.append(replyBar,recRow,previewRow,composer);
@@ -395,6 +445,7 @@ function enterChat(identity){
     try{await addDoc(collection(db,"messengerHistory"),{label:identity.label,role:identity.role,event:"logout",at:serverTimestamp()})}catch(e){}
     if(identity.role==="admin"){
       try{await updateDoc(doc(db,"messengerSession","admin"),{active:false,clientAt:0})}catch(e){}
+      await signOut(auth).catch(()=>{});
     }
     location.reload();
   };
@@ -556,8 +607,9 @@ function enterChat(identity){
   /* ── delete / edit ── */
   async function deleteMsg(docId,m){
     if(!confirm("Delete this message?"))return;
-    try{await addDoc(collection(db,"messengerDeleted"),{label:m.label,role:m.role,text:m.img?"[image]":m.audio?"[voice]":m.text,deletedBy:identity.label,at:serverTimestamp()})}catch(e){}
+    try{await addDoc(collection(db,"messengerDeleted"),{label:m.label,role:m.role,text:m.img?"[image]":(m.audio||m.audioUrl)?"[voice]":m.text,deletedBy:identity.label,at:serverTimestamp()})}catch(e){}
     try{await updateDoc(doc(db,"messengerMessages",docId),{deleted:true,text:""})}catch(e){}
+    if(m.audioPath)try{await deleteObject(ref(storage,m.audioPath))}catch(e){}
   }
   async function editMsg(docId,m){
     const nv=prompt("Edit message:",m.text);
@@ -629,7 +681,11 @@ function enterChat(identity){
     mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data)};
     mediaRecorder.start(100);
     micBtn.classList.add("rec-active");
-    recInterval=setInterval(()=>{recSeconds++;recTimeEl.textContent=fmtSec(recSeconds)},1000);
+    recInterval=setInterval(()=>{
+      recSeconds++;
+      recTimeEl.textContent=fmtSec(recSeconds);
+      if(recSeconds>=60)stopRecording();
+    },1000);
   }
 
   async function stopRecording(){
@@ -646,7 +702,9 @@ function enterChat(identity){
     recordedBlob=new Blob(audioChunks,{type:audioChunks[0].type||"audio/webm"});
     if(previewObjURL)URL.revokeObjectURL(previewObjURL);
     previewObjURL=URL.createObjectURL(recordedBlob);
-    previewAudio.src=previewObjURL;
+    if(previewPlayer)previewPlayer.remove();
+    previewPlayer=createVoicePlayer(previewObjURL,recSeconds,true);
+    previewRow.insertBefore(previewPlayer,prevSendBtn);
     showPreviewRow();
   }
 
@@ -663,17 +721,25 @@ function enterChat(identity){
     }
     recordedBlob=null;audioChunks=[];
     if(previewObjURL){URL.revokeObjectURL(previewObjURL);previewObjURL=null;}
-    previewAudio.src="";
+    if(previewPlayer){previewPlayer.stop();previewPlayer.remove();previewPlayer=null;}
     showComposer();
   }
 
   async function sendVoice(){
     if(!recordedBlob){showComposer();return;}
-    if(recordedBlob.size>900000){alert("Recording too long. Keep voice messages under ~90 seconds.");discardRecording();return;}
+    if(recordedBlob.size>700000){alert("Recording too large. Keep voice messages under ~60 seconds.");discardRecording();return;}
+    if(previewPlayer)previewPlayer.stop();
     prevSendBtn.disabled=true;prevDiscardBtn.disabled=true;
     try{
-      const b64=await audioBlobToBase64(recordedBlob);
-      const data={label:identity.label,role:identity.role,at:serverTimestamp(),audio:b64,audioDur:recSeconds};
+      const audioPath="messengerVoice/"+identity.uid+"/"+Date.now()+"-"+randId()+".webm";
+      const upload=await uploadString(ref(storage,audioPath),await new Promise((res,rej)=>{
+        const fr=new FileReader();
+        fr.onload=()=>res(fr.result);
+        fr.onerror=rej;
+        fr.readAsDataURL(recordedBlob);
+      }),"data_url");
+      const audioUrl=await getDownloadURL(upload.ref);
+      const data={label:identity.label,role:identity.role,at:serverTimestamp(),audioUrl,audioPath,audioDur:recSeconds};
       if(replyTo)data.replyTo=replyTo;
       replyTo=null;replyBar.style.display="none";
       await addDoc(collection(db,"messengerMessages"),data);
@@ -714,10 +780,10 @@ function enterChat(identity){
         b.appendChild(im);
       }
       if(m.audio){
-        const vw=el("div","","voice-bubble");
-        const au=el("audio");au.src=m.audio;au.controls=true;au.preload="none";
-        const dur=el("span",m.audioDur?fmtSec(m.audioDur):"","voice-dur");
-        vw.append(au,dur);b.appendChild(vw);
+        b.appendChild(createVoicePlayer(m.audio,m.audioDur||0,false));
+      }
+      if(m.audioUrl){
+        b.appendChild(createVoicePlayer(m.audioUrl,m.audioDur||0,false));
       }
       if(m.text)b.appendChild(document.createTextNode(m.text));
       if(m.edited)b.appendChild(el("span"," (edited)","edited-tag"));
@@ -725,10 +791,10 @@ function enterChat(identity){
       /* context menu items */
       const items=[];
       if(!mine)items.push({label:"View profile",icon:IC.user,run:()=>openProfile(m.label,false)});
-      const replyLabel=m.audio?"Voice message":m.img?"Photo":m.text;
+      const replyLabel=(m.audio||m.audioUrl)?"Voice message":m.img?"Photo":m.text;
       items.push({label:"Reply",icon:IC.reply,run:()=>setReply(m.label,replyLabel)});
       const canEdit=(identity.role==="admin"&&m.role==="servant")||(identity.role==="servant"&&mine);
-      if(canEdit&&m.text&&!m.img&&!m.audio)items.push({label:"Edit",icon:IC.edit,run:()=>editMsg(d.id,m)});
+      if(canEdit&&m.text&&!m.img&&!m.audio&&!m.audioUrl)items.push({label:"Edit",icon:IC.edit,run:()=>editMsg(d.id,m)});
       const canDelete=identity.role==="admin"||mine;
       if(canDelete)items.push({label:"Delete",icon:IC.trash,danger:true,run:()=>deleteMsg(d.id,m)});
       attachLongPress(b,(x,y)=>showMenu(x,y,items));
@@ -768,6 +834,11 @@ function enterChat(identity){
       if(!confirm("This will permanently delete ALL messages from the chat for everyone. This cannot be undone. Continue?"))return;
       clearBtn.disabled=true;clearBtn.textContent="Clearing...";
       try{
+        if(!auth.currentUser)throw new Error("Admin authentication is not active.");
+        const adminDoc=await getDoc(doc(db,"messengerAdmins",auth.currentUser.uid));
+        if(!adminDoc.exists()||adminDoc.data().enabled!==true){
+          throw new Error("This account is missing the enabled admin allowlist entry.");
+        }
         const snap=await getDocs(collection(db,"messengerMessages"));
         const batches=[];let batch=writeBatch(db),count=0;
         snap.forEach(d=>{
@@ -777,7 +848,14 @@ function enterChat(identity){
         batches.push(batch);
         await Promise.all(batches.map(b=>b.commit()));
         addDoc(collection(db,"messengerHistory"),{label:identity.label,role:"admin",event:"cleared all messages",at:serverTimestamp()}).catch(()=>{});
-      }catch(e){alert("Could not clear messages: "+(e.message||e));}
+      }catch(e){
+        console.error("Could not clear messages:",e);
+        if(e.code==="permission-denied"){
+          alert("Could not clear messages: Firestore permissions denied. Deploy firestore.rules and make sure the logged-in Firebase user has a messengerAdmins/<uid> document with enabled=true.");
+        }else{
+          alert("Could not clear messages: "+(e.message||e));
+        }
+      }
       finally{clearBtn.disabled=false;clearBtn.textContent="Clear all messages";}
     };
 
