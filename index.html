@@ -86,7 +86,7 @@ const db=getFirestore(initializeApp({apiKey:"AIzaSyCS8TC5E2axL2gBZTCpxqaK7pOFnru
 
 const ADMIN_KEY="it_is-myroom";
 const LOCKOUT_MS=60000;
-const STALE_SESSION_MS=45000;
+const STALE_SESSION_MS=20000;
 const HEARTBEAT_MS=15000;
 const ONLINE_WINDOW_MS=30000;
 const DAY_MS=86400000;
@@ -230,8 +230,8 @@ function showAdminLogin(){
       const snap=await getDoc(sessRef);
       if(snap.exists()){
         const d=snap.data();
-        const at=d.at&&d.at.toDate?d.at.toDate().getTime():0;
-        if(d.active!==false && Date.now()-at<STALE_SESSION_MS)active=true;
+        const at=typeof d.clientAt==="number"?d.clientAt:0;
+        if(Date.now()-at<STALE_SESSION_MS)active=true;
       }
     }catch(e){}
     if(active){
@@ -241,7 +241,7 @@ function showAdminLogin(){
       return;
     }
     const mySid=randId();
-    try{await setDoc(sessRef,{sid:mySid,at:serverTimestamp(),active:true})}catch(e){err.textContent="Could not log in: "+(e.code||"error");submit.disabled=false;return}
+    try{await setDoc(sessRef,{sid:mySid,clientAt:Date.now(),active:true})}catch(e){err.textContent="Could not log in: "+(e.code||"error");submit.disabled=false;return}
     saveFails({count:0,lastAt:0});
     enterChat({role:"admin",label:"Admin",sid:mySid});
   };
@@ -328,7 +328,7 @@ function enterChat(identity){
     if(adminHeartbeatId){clearInterval(adminHeartbeatId);adminHeartbeatId=null}
     try{await addDoc(collection(db,"messengerHistory"),{label:identity.label,role:identity.role,event:"logout",at:serverTimestamp()})}catch(e){}
     if(identity.role==="admin"){
-      try{await updateDoc(doc(db,"messengerSession","admin"),{active:false})}catch(e){}
+      try{await updateDoc(doc(db,"messengerSession","admin"),{active:false,clientAt:0})}catch(e){}
     }
     location.reload();
   };
@@ -451,8 +451,13 @@ function enterChat(identity){
   }
 
   if(identity.role==="admin"){
-    setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true},{merge:true}).catch(()=>{});
-    adminHeartbeatId=setInterval(()=>{setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,at:serverTimestamp(),active:true}).catch(()=>{})},HEARTBEAT_MS);
+    setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,clientAt:Date.now(),active:true},{merge:true}).catch(()=>{});
+    adminHeartbeatId=setInterval(()=>{setDoc(doc(db,"messengerSession","admin"),{sid:identity.sid,clientAt:Date.now(),active:true}).catch(()=>{})},HEARTBEAT_MS);
+    const _markInactive=()=>{
+      updateDoc(doc(db,"messengerSession","admin"),{active:false,clientAt:0}).catch(()=>{});
+    };
+    window.addEventListener("pagehide",_markInactive);
+    window.addEventListener("beforeunload",_markInactive);
     onSnapshot(query(collection(db,"messengerAlerts"),orderBy("at","desc"),limit(1)),snap=>{
       snap.forEach(d=>{
         const a=d.data();const at=a.at&&a.at.toDate?a.at.toDate().getTime():0;
